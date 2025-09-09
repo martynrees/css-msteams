@@ -1,0 +1,90 @@
+Act as a senior Python + network automation engineer. Create a minimal, working Flask app that receives Cisco Catalyst Center (DNA Center) webhooks and forwards them to a Microsoft Teams Incoming Webhook. Please output ONLY the following files as code blocks, nothing else:
+
+Required files
+- app.py
+- requirements.txt
+- .env.example
+- sample_payload.json
+- README.md
+.gitignore
+Dockerfile
+docker-compose.yml
+
+
+app.py (must include)
+- Flask endpoints:
+  - GET /health → 200 JSON health
+  - GET / → simple landing text
+  - POST /webhook → accepts application/json Catalyst Center payloads
+- Env vars:
+  - TEAMS_WEBHOOK_URL (required)
+  - WEBHOOK_SECRET (optional): verify HMAC-SHA256 of raw body against header X-Signature-SHA256 with value "sha256=<hex>"; 401 if invalid
+  - PORT (default 5000)
+- Behavior:
+  - Validate Content-Type application/json; 415 otherwise
+  - Parse JSON safely; extract key fields (eventId, category, severity, description, correlationId, device hostname/IP if present) with fallbacks
+  - Send to Teams via requests.post(JSON {"text": "..."}), 5s timeout, simple retry
+  - Non-blocking Teams send (background Thread) so webhook returns quickly with 200 {"status":"ok"}
+  - Structured stdout logging (method, path, status, duration), no secrets
+  - Bind 0.0.0.0 on PORT
+
+requirements.txt
+- Pin modest versions: Flask, requests, python-dotenv
+
+.env.example
+- TEAMS_WEBHOOK_URL=
+- WEBHOOK_SECRET=
+- PORT=5000
+
+sample_payload.json
+- Realistic Catalyst Center event sample with fields listed above (keep concise)
+
+README.md (concise, copy-paste friendly)
+- What it does (Catalyst Center → Flask → Teams)
+- Prereqs: Python 3.10+, a Teams Incoming Webhook URL
+- Setup/run:
+  - python -m venv .venv
+  - source .venv/bin/activate (or .venv\Scripts\activate on Windows)
+  - pip install -r requirements.txt
+  - cp .env.example .env and set TEAMS_WEBHOOK_URL
+  - python app.py
+
+Setup/run (Docker):
+Ensure Docker is installed.
+Build the Docker image: docker build -t catalyst-teams-webhook .
+Configure environment variables: Create a .env file (if not already present) with your TEAMS_WEBHOOK_URL, WEBHOOK_SECRET, and PORT. Docker Compose will automatically pick this up.
+Run with Docker Compose: docker-compose up -d
+To stop: docker-compose down
+
+- Local tests:
+  - curl http://127.0.0.1:5000/health
+  - curl -H "Content-Type: application/json" -d @sample_payload.json http://127.0.0.1:5000/webhook
+- Teams end-to-end: set TEAMS_WEBHOOK_URL, repeat POST and confirm message in Teams
+- Optional: show one-liner to compute X-Signature-SHA256 for sample_payload.json using WEBHOOK_SECRET, then curl with that header
+- Optional: note on ngrok for exposing /webhook to Catalyst Center
+
+.gitignore
+- .venv
+- .env
+- __pycache__/
+.DS_Store
+
+Dockerfile
+Use a slim Python 3.10+ base image
+Set working directory
+Copy requirements and install with UV
+Copy app files
+Expose PORT
+Define entrypoint and command
+docker-compose.yml
+Service named app
+Build context and Dockerfile
+Map host port to container port
+Load environment variables from .env file
+
+
+Constraints
+- Python 3.10+, no Flask extensions beyond requests and python-dotenv
+- Use typing where reasonable
+- Good error handling and HTTP codes
+- Keep the overall response compact and ready to run

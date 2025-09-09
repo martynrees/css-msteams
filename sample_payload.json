@@ -1,0 +1,23 @@
+{
+  "eventId": "e7f4a2b1-8c3d-4e5f-9a6b-1c2d3e4f5a6b",
+  "category": "NETWORK",
+  "severity": "HIGH",
+  "description": "Interface GigabitEthernet1/0/1 on device Switch-01 has gone down",
+  "correlationId": "corr-12345-67890",
+  "timestamp": "2025-09-09T10:30:00.000Z",
+  "details": {
+    "device": {
+      "hostname": "Switch-01",
+      "managementIpAddress": "192.168.1.10",
+      "deviceType": "Cisco Catalyst 9300"
+    },
+    "interface": {
+      "name": "GigabitEthernet1/0/1",
+      "status": "down"
+    }
+  },
+  "networkDeviceName": "Switch-01",
+  "managementIpAddress": "192.168.1.10",
+  "source": "CATALYST_CENTER",
+  "version": "1.0"
+}
